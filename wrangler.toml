@@ -1,0 +1,20 @@
+name = "keyid-web"
+compatibility_date = "2025-07-30"
+
+# Cloudflare Pages deploys from this directory root.
+# Static assets are served from here; functions/ contains Workers.
+
+[vars]
+# Set these in Cloudflare Pages Dashboard (Settings → Environment variables):
+# ADMIN_USERNAME = ""
+# ADMIN_PASSWORD = ""
+# SESSION_SECRET = ""
+
+# D1 database binding — create and bind manually in Cloudflare Dashboard:
+#   1. Workers & Pages → D1 → Create database (e.g. "keyid-db")
+#   2. Your Pages project → Settings → Functions → D1 database bindings
+#   3. Variable name: DB   |   D1 database: keyid-db
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "keyid-db"
+# database_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"

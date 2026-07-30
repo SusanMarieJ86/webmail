@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔐 KeyID Manager</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ═══════════ LOGIN SCREEN ═══════════ -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-icon">🔐</div>
+      <h1>KeyID Manager</h1>
+      <p class="login-subtitle">临时邮箱 &amp; 手机号管理</p>
+      <form id="login-form" autocomplete="off">
+        <div class="input-group">
+          <label for="username">👤 用户名</label>
+          <input type="text" id="username" placeholder="管理员用户名" required autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label for="password">🔒 密码</label>
+          <input type="password" id="password" placeholder="管理员密码" required autocomplete="off">
+        </div>
+        <button type="submit" id="login-btn" class="btn-primary">登 录</button>
+      </form>
+      <p id="login-error" class="error-msg hidden"></p>
+    </div>
+  </div>
+
+  <!-- ═══════════ MAIN DASHBOARD ═══════════ -->
+  <div id="main-screen" class="main-screen hidden">
+    <!-- Header -->
+    <header class="app-header">
+      <h1 class="app-title">🔐 KeyID Manager</h1>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-icon" title="切换日间/夜间模式">🌙</button>
+        <button id="logout-btn" class="btn-secondary">退出</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <!-- ═══ LEFT: Account Panel ═══ -->
+      <aside class="account-panel">
+        <h2 class="panel-title">👥 账号管理</h2>
+        <div id="account-list" class="account-list">
+          <p class="placeholder-text">暂无账号，请创建或导入</p>
+        </div>
+        <div class="account-actions">
+          <div class="btn-row">
+            <button id="btn-create" class="btn-primary flex-1">✨ 创建账号</button>
+            <button id="btn-manual" class="btn-secondary flex-1">🔑 手动添加</button>
+          </div>
+          <div class="btn-row">
+            <button id="btn-delete" class="btn-danger flex-1">🗑️ 删除</button>
+            <button id="btn-import" class="btn-secondary flex-1">📥 导入</button>
+            <button id="btn-export" class="btn-secondary flex-1">📤 导出</button>
+          </div>
+          <div class="btn-row">
+            <button id="btn-settings" class="btn-secondary full-width">⚙️ 设置</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ═══ RIGHT: Info + Inbox ═══ -->
+      <main class="info-panel">
+        <!-- Info Bar -->
+        <div class="info-bar">
+          <span id="lbl-email" class="info-chip copyable" title="📋 点击复制邮箱">
+            📧 邮箱: --
+          </span>
+          <span id="lbl-phone" class="info-chip copyable" title="📋 点击复制手机号">
+            📱 手机: --
+          </span>
+          <button id="btn-refresh" class="btn-primary btn-refresh">🔄 刷新消息</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="email">📧 邮件收件箱</button>
+          <button class="tab-btn" data-tab="sms">💬 短信收件箱</button>
+        </div>
+
+        <div class="tab-content active" id="tab-email">
+          <div class="inbox-split">
+            <div class="message-list" id="email-list">
+              <p class="placeholder-text">📭 请先选择账号</p>
+            </div>
+            <div class="message-viewer" id="email-viewer">
+              <p class="placeholder-text">📄 点击邮件查看详情</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-sms">
+          <div class="inbox-split">
+            <div class="message-list" id="sms-list">
+              <p class="placeholder-text">📭 请先选择账号</p>
+            </div>
+            <div class="message-viewer" id="sms-viewer">
+              <p class="placeholder-text">📄 点击短信查看详情</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Status Bar -->
+    <footer class="status-bar" id="status-bar">👋 就绪 — 请选择或创建账号</footer>
+  </div>
+
+  <!-- ═══════════ MODALS ═══════════ -->
+  <!-- Manual Add Modal -->
+  <div id="modal-manual" class="modal hidden">
+    <div class="modal-card">
+      <h2>🔑 手动添加账号</h2>
+      <div class="input-group">
+        <label>🔓 公钥 (Public Key)</label>
+        <input type="text" id="manual-pubkey" placeholder="64位十六进制公钥" class="mono-input" maxlength="64">
+      </div>
+      <div class="input-group">
+        <label>🔐 私钥 (Private Key)</label>
+        <input type="password" id="manual-privkey" placeholder="64位十六进制私钥" class="mono-input" maxlength="64">
+        <label class="toggle-vis"><input type="checkbox" id="show-privkey"> 显示私钥</label>
+      </div>
+      <div class="modal-actions">
+        <button id="manual-confirm" class="btn-primary">✅ 确认添加</button>
+        <button id="manual-cancel" class="btn-secondary">❌ 取消</button>
+      </div>
+      <p id="manual-error" class="error-msg hidden"></p>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal hidden">
+    <div class="modal-card">
+      <h2>⚙️ 设置</h2>
+      <div class="input-group">
+        <label class="toggle-row">
+          <input type="checkbox" id="setting-auto-phone">
+          <span>创建账号时自动激活手机号</span>
+        </label>
+      </div>
+      <div class="input-group" id="phone-type-group">
+        <label>📱 手机号类型</label>
+        <div class="radio-row">
+          <label><input type="radio" name="phone_type" value="long" checked> 长期绑定</label>
+          <label><input type="radio" name="phone_type" value="short"> 短期 (登出后解绑)</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="settings-save" class="btn-primary">💾 保存</button>
+        <button id="settings-cancel" class="btn-secondary">❌ 取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="modal-confirm" class="modal hidden">
+    <div class="modal-card modal-small">
+      <h2>🗑️ 确认删除</h2>
+      <p id="confirm-msg">确定要删除该账号吗？</p>
+      <div class="modal-actions">
+        <button id="confirm-yes" class="btn-danger">🗑️ 确认删除</button>
+        <button id="confirm-no" class="btn-secondary">❌ 取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Hidden file input for CSV import -->
+  <input type="file" id="import-file-input" accept=".csv" class="hidden">
+
+  <script src="js/crypto.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

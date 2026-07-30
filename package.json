@@ -1,0 +1,14 @@
+{
+  "name": "keyid-web",
+  "version": "1.0.0",
+  "description": "KeyID Manager – temporary email & phone management web app, deployable to Cloudflare Pages",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "wrangler pages dev . --kv=KEYID_KV --r2=KEYID_R2",
+    "deploy": "wrangler pages deploy ."
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}
